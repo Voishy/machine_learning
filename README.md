@@ -5,6 +5,10 @@ The scoring test for Voishy, a pronunciation practice app first built at Bangkit
 ```bash
 pip install -e .[dev]
 pytest -q
+pip install -e .[asr]
+voishy-score --method matching_2023 --split train --sample 200
 ```
+
+The command exits 0 when every blocking check passes, 1 when a check fails and 2 on a setup error. Only the manual `release-scoring` workflow uses the test half.
 
 Most code in this repo is written with Claude (an AI coding agent) and reviewed by Nabiel Setiawan.
