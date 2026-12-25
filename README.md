@@ -1,0 +1,10 @@
+# Voishy machine learning
+
+The scoring test for Voishy, a pronunciation practice app first built at Bangkit 2023 (team CH2-PS580). It measures, without a person in the loop, whether a scoring method agrees with expert ratings on the public speechocean762 dataset. See the [spec](docs/specs/scoring-test.md) and the [method](docs/methodology.md).
+
+```bash
+pip install -e .[dev]
+pytest -q
+```
+
+Most code in this repo is written with Claude (an AI coding agent) and reviewed by Nabiel Setiawan.
