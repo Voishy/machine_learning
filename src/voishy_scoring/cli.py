@@ -23,6 +23,15 @@ def _commit() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Exit 0: rubric passed. 1: rubric failed. 2: anything else went wrong."""
+    try:
+        return _run(argv)
+    except Exception as error:  # noqa: BLE001 - a crash must not look like a failed rubric
+        print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
+
+
+def _run(argv: list[str] | None) -> int:
     parser = argparse.ArgumentParser(prog="voishy-score")
     parser.add_argument("--method", required=True, choices=METHODS)
     parser.add_argument("--baseline", choices=METHODS)
@@ -36,14 +45,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.split == "test":
         print("WARNING: using the TEST HALF. Only release runs may do this.", file=sys.stderr)
-    try:
-        rubric = load_rubric(args.rubric)
-        if not args.no_download:
-            dataset.download(args.data)
-        utts = dataset.load_split(args.data, args.split)
-    except (OSError, ValueError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 2
+    rubric = load_rubric(args.rubric)
+    if args.split == "test" and rubric.proposed:
+        raise ValueError("rubric definitions are still proposed; approve them before a test run")
+    if not args.no_download:
+        dataset.download(args.data)
+    utts = dataset.load_split(args.data, args.split)
     if args.sample:
         utts = dataset.fixed_sample(utts, args.sample)
 

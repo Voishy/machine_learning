@@ -25,6 +25,7 @@ class Rubric:
     low_rating_at_most: float
     perfect_rating: float
     adult_age: int
+    proposed: bool = False
 
 
 def load_rubric(path: Path) -> Rubric:
@@ -35,5 +36,10 @@ def load_rubric(path: Path) -> Rubric:
         raise ValueError(f"rubric is missing checks: {missing}")
     d = data["definitions"]
     return Rubric(
-        checks, d["flag_below"], d["low_rating_at_most"], d["perfect_rating"], d["adult_age"]
+        checks,
+        d["flag_below"],
+        d["low_rating_at_most"],
+        d["perfect_rating"],
+        d["adult_age"],
+        d.get("proposed", False) or any(c.proposed for c in checks.values()),
     )

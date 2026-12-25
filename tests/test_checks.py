@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from voishy_scoring import dataset
 from voishy_scoring.checks import run_checks
@@ -26,7 +27,7 @@ def test_oracle_passes_1_to_3(dataset_root):
 def test_random_fails_1_to_3(dataset_root):
     utts = dataset.load_split(dataset_root, "train")
     got = results(FakeRandom(seed=3), utts)
-    assert not (got[1].passed and got[2].passed and got[3].passed)
+    assert not got[1].passed and not got[2].passed and not got[3].passed
 
 
 class Constant:
@@ -97,3 +98,48 @@ def test_check_8_counts_planted_mistakes(dataset_root):
     utts = dataset.load_split(dataset_root, "train")
     got = results(Ears(utts), utts)
     assert got[8].value == 1.0 and got[8].passed
+
+
+class Scripted:
+    """Expert totals with chosen faults, to check each number by hand."""
+
+    name = "scripted"
+
+    def __init__(self, utts, total=lambda u, wav: u.expert_total, word=None, refuse=()):
+        self.utts = utts
+        self.total, self.word, self.refuse = total, word, refuse
+
+    def score(self, wav, text):
+        u = next((u for u in self.utts if wav.name.startswith(u.id)), self.utts[0])
+        if u.id in self.refuse:
+            return Scores(None, None, None, refused=True)
+        words = None if self.word is None else [self.word] * len(text.split())
+        return Scores(total=self.total(u, wav), words=words, phones=None)
+
+
+def test_check_5_uses_adults_only(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    wrong_for_children = lambda u, wav: u.expert_total if u.age >= 18 else 10 - u.expert_total
+    got = results(Scripted(utts, total=wrong_for_children), utts)
+    assert got[5].value == pytest.approx(1.0)
+    assert got[1].value < 0.9
+
+
+def test_checks_6_and_7_when_every_word_is_flagged(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    got = results(Scripted(utts, word=0.0), utts)
+    assert got[6].value == 1.0 and not got[6].passed
+    assert got[7].value == pytest.approx(7 / 21) and not got[7].passed
+
+
+def test_check_10_measures_the_fall(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    flips = lambda u, wav: 10 - u.expert_total if "worse" in wav.name else u.expert_total
+    got = results(Scripted(utts, total=flips), utts)
+    assert got[10].value == pytest.approx(2.0) and not got[10].passed
+
+
+def test_refusing_good_recordings_is_not_measured(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    got = results(Scripted(utts, refuse={utts[0].id}), utts)
+    assert got[1].value is None and "refused 1 of 6" in got[1].note

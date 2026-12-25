@@ -76,7 +76,8 @@ def load_split(root: Path, split: Literal["train", "test"]) -> list[Utterance]:
                 speaker=speaker,
                 age=int(ages[speaker]),
                 wav=wav,
-                text=entry["text"],
+                # The rated words, so a method's word scores line up with the experts'.
+                text=" ".join(w["text"] for w in entry["words"]),
                 expert_total=float(entry["total"]),
                 words=[_word(w) for w in entry["words"]],
             )
@@ -101,7 +102,7 @@ def fixed_sample(utts: list[Utterance], n: int = 200, seed: int = 0) -> list[Utt
 
 
 def _fetch(url: str, dest: Path) -> None:
-    with urllib.request.urlopen(url) as response, dest.open("wb") as out:
+    with urllib.request.urlopen(url, timeout=60) as response, dest.open("wb") as out:
         while chunk := response.read(1 << 20):
             out.write(chunk)
 
