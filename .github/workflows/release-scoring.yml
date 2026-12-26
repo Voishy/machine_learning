@@ -1,0 +1,33 @@
+# Manual release gate. Uses the test half. Never publishes anything.
+name: release-scoring
+
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: Scoring method to check
+        required: true
+        default: matching_2023
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .[asr]
+      - name: Full test half against the rubric
+        env:
+          METHOD: ${{ inputs.method }}
+        run: voishy-score --method "$METHOD" --baseline matching_2023 --split test --out reports/release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report
+          path: reports/

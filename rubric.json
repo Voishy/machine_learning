@@ -1,0 +1,115 @@
+{
+  "checks": [
+    {
+      "id": 1,
+      "name": "Whole recording against experts",
+      "op": ">=",
+      "mark": 0.7,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 2,
+      "name": "Each word against experts",
+      "op": ">=",
+      "mark": 0.5,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 3,
+      "name": "Each sound against experts",
+      "op": ">=",
+      "mark": 0.45,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 4,
+      "name": "Better than matching_2023",
+      "op": ">",
+      "mark": 0.0,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 5,
+      "name": "Adults only",
+      "op": ">=",
+      "mark": 0.7,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 6,
+      "name": "Perfect words flagged",
+      "op": "<=",
+      "mark": 0.1,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 7,
+      "name": "Flagged words rated low",
+      "op": ">=",
+      "mark": 0.6,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 8,
+      "name": "Planted mistakes caught",
+      "op": ">=",
+      "mark": 0.9,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 9,
+      "name": "Bad audio refused",
+      "op": ">=",
+      "mark": 0.95,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 10,
+      "name": "Fall with noise and compression",
+      "op": "<=",
+      "mark": 0.05,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 11,
+      "name": "Same score on three runs",
+      "op": "==",
+      "mark": 1.0,
+      "blocking": true,
+      "proposed": false
+    },
+    {
+      "id": 15,
+      "name": "Low-rated words caught",
+      "op": ">=",
+      "mark": 0.5,
+      "blocking": true,
+      "proposed": true
+    },
+    {
+      "id": 16,
+      "name": "Spread of scores",
+      "op": ">=",
+      "mark": 0.5,
+      "blocking": true,
+      "proposed": true
+    }
+  ],
+  "definitions": {
+    "proposed": true,
+    "flag_below": 6,
+    "low_rating_at_most": 6,
+    "perfect_rating": 10,
+    "adult_age": 18
+  }
+}

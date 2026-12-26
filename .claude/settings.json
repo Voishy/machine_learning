@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(rubric.json)",
+      "Write(rubric.json)",
+      "Edit(tests/acceptance/**)",
+      "Write(tests/acceptance/**)",
+      "Edit(.github/workflows/**)",
+      "Write(.github/workflows/**)"
+    ]
+  }
+}

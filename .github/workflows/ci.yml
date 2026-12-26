@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .[dev]
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pyright
+      - run: pytest -q
+      - run: pip-audit --skip-editable
+      - name: Secret scan of the whole history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact
+
+  scoring:
+    runs-on: ubuntu-latest
+    needs: checks
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data
+            ~/.cache/huggingface
+          key: speechocean762-tiny-en-${{ hashFiles('src/voishy_scoring/dataset.py') }}
+      - run: pip install -e .[asr]
+      - name: The test agrees with experts when fed expert scores
+        run: |
+          voishy-score --method fake-oracle --split train --sample 200 --out reports/oracle || test $? -eq 1
+          python -c "import json,sys; c=json.load(open('reports/oracle/report.json'))['checks']; sys.exit(0 if all(x['passed'] for x in c[:3]) else 1)"
+      - name: 2023 baseline (a failed rubric is expected, an error is not)
+        run: |
+          voishy-score --method matching_2023 --split train --sample 200 --out reports/matching_2023 || test $? -eq 1
+          python -c "import json,sys; c=json.load(open('reports/matching_2023/report.json'))['checks']; sys.exit(0 if c[0]['value'] is not None else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scoring-reports
+          path: reports/
