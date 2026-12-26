@@ -1,3 +1,7 @@
+import io
+import urllib.error
+from email.message import Message
+
 import pytest
 
 from voishy_scoring import dataset
@@ -39,3 +43,56 @@ def test_bad_checksum_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(dataset, "_fetch", lambda url, dest: dest.write_bytes(b"wrong"))
     with pytest.raises(ValueError, match="checksum"):
         dataset.download(tmp_path)
+
+
+class Server:
+    """Stands in for the dataset server: gives each answer in turn."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = 0
+
+    def __call__(self, url, timeout):
+        self.calls += 1
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(answer)
+
+
+def http_error(code):
+    return urllib.error.HTTPError("https://example.org", code, "error", Message(), None)
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    seen = []
+    monkeypatch.setattr(dataset.time, "sleep", seen.append)
+    return seen
+
+
+@pytest.mark.parametrize(
+    "problem", [http_error(503), http_error(429), urllib.error.URLError("down"), TimeoutError()]
+)
+def test_fetch_tries_again_after_a_server_problem(tmp_path, monkeypatch, waits, problem):
+    server = Server(problem, problem, b"data")
+    monkeypatch.setattr(dataset.urllib.request, "urlopen", server)
+    dataset._fetch("https://example.org", tmp_path / "file")
+    assert (tmp_path / "file").read_bytes() == b"data"
+    assert waits == [10, 20]
+
+
+def test_fetch_gives_up_after_five_tries(tmp_path, monkeypatch, waits):
+    server = Server(*[http_error(503)] * 9)
+    monkeypatch.setattr(dataset.urllib.request, "urlopen", server)
+    with pytest.raises(urllib.error.HTTPError, match="503"):
+        dataset._fetch("https://example.org", tmp_path / "file")
+    assert server.calls == 5 and waits == [10, 20, 40, 80]
+
+
+def test_fetch_does_not_repeat_a_wrong_address(tmp_path, monkeypatch, waits):
+    server = Server(*[http_error(404)] * 9)
+    monkeypatch.setattr(dataset.urllib.request, "urlopen", server)
+    with pytest.raises(urllib.error.HTTPError, match="404"):
+        dataset._fetch("https://example.org", tmp_path / "file")
+    assert server.calls == 1 and waits == []

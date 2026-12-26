@@ -5,6 +5,8 @@ import json
 import random
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +15,9 @@ from typing import Literal
 ARCHIVE_URL = "https://www.openslr.org/resources/101/speechocean762.tar.gz"
 # Taken from the first real download, 2026-12-26.
 ARCHIVE_SHA256 = "876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5"
+
+# Seconds before each new try when the server has a problem.
+RETRY_WAITS = (10, 20, 40, 80)
 
 
 @dataclass(frozen=True)
@@ -101,10 +106,25 @@ def fixed_sample(utts: list[Utterance], n: int = 200, seed: int = 0) -> list[Utt
     return sorted(random.Random(seed).sample(ordered, n), key=lambda u: u.id)
 
 
+def _is_temporary(error: OSError) -> bool:
+    """A busy or unreachable server may recover. A wrong address will not."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code >= 500 or error.code == 429
+    return isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
 def _fetch(url: str, dest: Path) -> None:
-    with urllib.request.urlopen(url, timeout=60) as response, dest.open("wb") as out:
-        while chunk := response.read(1 << 20):
-            out.write(chunk)
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response, dest.open("wb") as out:
+                while chunk := response.read(1 << 20):
+                    out.write(chunk)
+            return
+        except OSError as error:
+            if wait is None or not _is_temporary(error):
+                raise
+            print(f"download failed ({error}), next try in {wait} seconds", file=sys.stderr)
+            time.sleep(wait)
 
 
 def sha256(path: Path) -> str:
