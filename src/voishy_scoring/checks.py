@@ -1,4 +1,4 @@
-"""Rubric checks 1-11."""
+"""Rubric checks 1-11, 15 and 16."""
 
 import json
 import operator
@@ -36,15 +36,36 @@ class CheckResult:
 Measure = tuple[float | None, str]
 
 
-def _total(scores: list[Scores], utts: list[Utterance]) -> Measure:
+def _kept_totals(
+    scores: list[Scores], utts: list[Utterance]
+) -> tuple[list[float], list[float], str]:
+    """Method and expert totals of the scored recordings, or a note why they cannot be used."""
     kept = [(s.total, u.expert_total) for s, u in zip(scores, utts, strict=True) if not s.refused]
     refused = len(utts) - len(kept)
     if utts and refused / len(utts) > MAX_REFUSED:
-        return None, f"not measured: refused {refused} of {len(utts)} good recordings"
+        return [], [], f"not measured: refused {refused} of {len(utts)} good recordings"
     if any(mine is None for mine, _ in kept):
-        return None, "not measured: no recording score"
-    value = pearson([float(m or 0) for m, _ in kept], [e for _, e in kept])
-    return value, f"{len(kept)} recordings" if value is not None else "not measurable"
+        return [], [], "not measured: no recording score"
+    return [float(m or 0) for m, _ in kept], [e for _, e in kept], ""
+
+
+def _total(scores: list[Scores], utts: list[Utterance]) -> Measure:
+    mine, expert, problem = _kept_totals(scores, utts)
+    if problem:
+        return None, problem
+    value = pearson(mine, expert)
+    return value, f"{len(mine)} recordings" if value is not None else "not measurable"
+
+
+def _spread(scores: list[Scores], utts: list[Utterance]) -> Measure:
+    """How widely the totals vary, next to how widely the experts' totals vary."""
+    mine, expert, problem = _kept_totals(scores, utts)
+    if problem:
+        return None, problem
+    if not expert or np.ptp(expert) == 0:
+        return None, "not measurable"
+    ours, theirs = float(np.std(mine)), float(np.std(expert))
+    return ours / theirs, f"method {ours:.2f}, experts {theirs:.2f}"
 
 
 def _words(scores: list[Scores], utts: list[Utterance]) -> list[tuple[float, float]] | None:
@@ -178,7 +199,7 @@ def run_checks(
     measures[5] = _total([s for s, _ in adults], [u for _, u in adults])
 
     if words is None:
-        measures[6] = measures[7] = (None, "not measured: no word scores")
+        measures[6] = measures[7] = measures[15] = (None, "not measured: no word scores")
     else:
         perfect = [m for m, e in words if e == rubric.perfect_rating]
         flagged = [e for m, e in words if m < rubric.flag_below]
@@ -190,12 +211,18 @@ def run_checks(
             rate(sum(e <= rubric.low_rating_at_most for e in flagged), len(flagged)),
             f"{len(flagged)} flagged words",
         )
+        low = [m for m, e in words if e <= rubric.low_rating_at_most]
+        measures[15] = (
+            rate(sum(m < rubric.flag_below for m in low), len(low)),
+            f"{len(low)} low-rated words" if low else "not measured: no low-rated words",
+        )
 
     with tempfile.TemporaryDirectory() as tmp:
         measures[8] = _planted(scorer, utts, rubric)
         measures[9] = _bad_audio(scorer, utts, Path(tmp))
         measures[10] = _degraded(scorer, utts, measures[1], Path(tmp))
     measures[11] = _repeatable(scorer, utts, scores)
+    measures[16] = _spread(scores, utts)
 
     results = []
     for i, rule in sorted(rubric.checks.items()):

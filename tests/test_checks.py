@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,7 @@ def results(scorer, utts, baseline=None):
 def test_oracle_passes_1_to_3(dataset_root):
     utts = dataset.load_split(dataset_root, "train")
     got = results(FakeOracle(utts), utts)
-    assert sorted(got) == list(range(1, 12))
+    assert sorted(got) == [*range(1, 12), 15, 16]
     assert got[1].passed and got[2].passed and got[3].passed
     assert got[9].passed and got[11].passed
 
@@ -143,3 +144,35 @@ def test_refusing_good_recordings_is_not_measured(dataset_root):
     utts = dataset.load_split(dataset_root, "train")
     got = results(Scripted(utts, refuse={utts[0].id}), utts)
     assert got[1].value is None and "refused 1 of 6" in got[1].note
+
+
+def test_check_15_counts_low_words_caught(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    assert results(Scripted(utts, word=0.0), utts)[15].value == 1.0
+    missed = results(Scripted(utts, word=10.0), utts)[15]
+    assert missed.value == 0.0 and not missed.passed
+    # The fixture has 7 low words: four rated 4 and three rated 6. Only 4 is below 6.
+    assert results(FakeOracle(utts), utts)[15].value == pytest.approx(4 / 7)
+
+
+def test_check_15_without_low_words_not_measured(dataset_root):
+    utts = [
+        replace(u, words=[replace(w, expert_accuracy=10.0) for w in u.words])
+        for u in dataset.load_split(dataset_root, "train")
+    ]
+    got = results(Scripted(utts, word=0.0), utts)[15]
+    assert got.value is None and not got.passed and "not measured" in got.note
+
+
+def test_check_16_catches_squeezed_scores(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    got = results(Scripted(utts, total=lambda u, wav: 9 + u.expert_total / 10), utts)
+    assert got[1].passed
+    assert got[16].value == pytest.approx(0.1) and not got[16].passed
+    assert results(FakeOracle(utts), utts)[16].value == pytest.approx(1.0)
+
+
+def test_check_16_same_expert_totals_not_measurable(dataset_root):
+    utts = [replace(u, expert_total=5.0) for u in dataset.load_split(dataset_root, "train")]
+    got = results(FakeRandom(), utts)[16]
+    assert got.value is None and not got.passed and "not measurable" in got.note

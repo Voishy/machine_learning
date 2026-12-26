@@ -87,6 +87,22 @@
       "mark": 1.0,
       "blocking": true,
       "proposed": false
+    },
+    {
+      "id": 15,
+      "name": "Low-rated words caught",
+      "op": ">=",
+      "mark": 0.5,
+      "blocking": true,
+      "proposed": true
+    },
+    {
+      "id": 16,
+      "name": "Spread of scores",
+      "op": ">=",
+      "mark": 0.5,
+      "blocking": true,
+      "proposed": true
     }
   ],
   "definitions": {

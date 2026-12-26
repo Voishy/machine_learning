@@ -51,10 +51,10 @@ def test_test_split_prints_warning(dataset_root, tmp_path, capsys):
     assert "TEST HALF" in capsys.readouterr().err
 
 
-def test_report_json_has_all_eleven_checks(dataset_root, tmp_path):
+def test_report_json_has_all_checks(dataset_root, tmp_path):
     run(dataset_root, tmp_path / "out", "fake-oracle")
     report = json.loads((tmp_path / "out" / "report.json").read_text())
-    assert [c["id"] for c in report["checks"]] == list(range(1, 12))
+    assert [c["id"] for c in report["checks"]] == [*range(1, 12), 15, 16]
 
 
 def test_missing_data_is_a_clear_error(dataset_root, tmp_path, capsys):

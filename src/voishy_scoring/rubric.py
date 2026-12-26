@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-REQUIRED = range(1, 12)
+# 12-14 are reserved: speed, cost and the report on Indonesian speakers.
+REQUIRED = (*range(1, 12), 15, 16)
 
 
 @dataclass(frozen=True)
