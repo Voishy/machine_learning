@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Literal
 
 ARCHIVE_URL = "https://www.openslr.org/resources/101/speechocean762.tar.gz"
-# Empty until the first real download on GitHub prints the value to pin here.
-ARCHIVE_SHA256 = ""
+# Taken from the first real download, 2026-12-26.
+ARCHIVE_SHA256 = "876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5"
 
 
 @dataclass(frozen=True)

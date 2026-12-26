@@ -10,7 +10,8 @@ requires-python = ">=3.12"
 dependencies = ["numpy>=2.0", "scipy>=1.13", "soundfile>=0.12"]
 
 [project.optional-dependencies]
-asr = ["faster-whisper>=1.0"]
+# av 19 dropped an option that faster-whisper 1.2.1 still passes.
+asr = ["faster-whisper>=1.0", "av<19"]
 dev = ["pytest>=8", "ruff>=0.6", "pyright>=1.1.380", "pip-audit>=2.7"]
 
 [project.scripts]
