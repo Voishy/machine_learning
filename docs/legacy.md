@@ -28,6 +28,11 @@ The team's progress report of 6 December 2023 describes it:
 
 No training code or finished model from this work is in this repo, and the released app used no model.
 
+## 2023 records
+
+- [Progress report, 6 December 2023](legacy/progress-report-2023-12-06.md) (redacted)
+- [Capstone timeline](legacy/timeline-2023.md)
+
 ## What the revamp changes first
 
 A scoring test comes before any new model: a method must agree with human experts and beat the 2023 word matching. See the [spec](specs/scoring-test.md) and the [method](methodology.md).
