@@ -176,3 +176,11 @@ def test_check_16_same_expert_totals_not_measurable(dataset_root):
     utts = [replace(u, expert_total=5.0) for u in dataset.load_split(dataset_root, "train")]
     got = results(FakeRandom(), utts)[16]
     assert got.value is None and not got.passed and "not measurable" in got.note
+
+
+def test_check_15_counts_refused_low_words_as_missed(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    # The first recording holds one of the 7 low words.
+    got = results(Scripted(utts, word=0.0, refuse={utts[0].id}), utts)[15]
+    assert got.value == pytest.approx(6 / 7)
+    assert "1 in refused recordings" in got.note

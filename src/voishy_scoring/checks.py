@@ -101,6 +101,25 @@ def _correlate(pairs: list[tuple[float, float]] | None, level: str) -> Measure:
     return value, f"{len(pairs)} {level}s" if value is not None else "not measurable"
 
 
+def _low_words_caught(
+    words: list[tuple[float, float]], scores: list[Scores], utts: list[Utterance], rubric: Rubric
+) -> Measure:
+    """Refusing a recording must not hide its badly said words, so those count as missed."""
+    worst = rubric.low_rating_at_most
+    low = [mine for mine, expert in words if expert <= worst]
+    hidden = sum(
+        w.expert_accuracy <= worst
+        for s, u in zip(scores, utts, strict=True)
+        if s.refused
+        for w in u.words
+    )
+    total = len(low) + hidden
+    if not total:
+        return None, "not measured: no low-rated words"
+    caught = sum(mine < rubric.flag_below for mine in low)
+    return rate(caught, total), f"{total} low-rated words, {hidden} in refused recordings"
+
+
 def _better(scores: list[Scores], utts: list[Utterance], baseline: Scorer | None) -> Measure:
     if baseline is None:
         return None, "not measured: no baseline"
@@ -211,11 +230,7 @@ def run_checks(
             rate(sum(e <= rubric.low_rating_at_most for e in flagged), len(flagged)),
             f"{len(flagged)} flagged words",
         )
-        low = [m for m, e in words if e <= rubric.low_rating_at_most]
-        measures[15] = (
-            rate(sum(m < rubric.flag_below for m in low), len(low)),
-            f"{len(low)} low-rated words" if low else "not measured: no low-rated words",
-        )
+        measures[15] = _low_words_caught(words, scores, utts, rubric)
 
     with tempfile.TemporaryDirectory() as tmp:
         measures[8] = _planted(scorer, utts, rubric)

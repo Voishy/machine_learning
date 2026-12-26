@@ -48,7 +48,7 @@ Correlation means Pearson correlation. The marks are stored in one file, `rubric
 | 9 | Silence, noise, cut audio or wrong text refused | 95% or more |
 | 10 | Fall in check 1 with noise and compression added | 0.05 or less |
 | 11 | Same input gives the same score, three runs | 100% |
-| 15 | Words with a low expert rating that are flagged | 50% or more |
+| 15 | Words with a low expert rating that are flagged. Words in refused recordings count as missed | 50% or more |
 | 16 | Spread of the method's recording scores, divided by the spread of the expert scores | 0.50 or more |
 
 Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-18. The report on Indonesian speakers (check 14) never blocks a release and comes after V-13.
@@ -79,6 +79,7 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 - The rated speakers all have Mandarin as their first language, and about half are children. A pass does not prove accuracy for Indonesian speakers.
 - The dataset holds short read sentences. Voishy uses longer passages.
 - Checks 5 to 10, 15 and 16 use our own targets, not published standards.
+- Check 8 only plants wrong words. It does not test that the same words are accepted when they are really said, so a method that never listens could pass it.
 
 ## Sources
 
