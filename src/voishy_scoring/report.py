@@ -9,8 +9,9 @@ from voishy_scoring.checks import CheckResult
 ASR_NOTE = (
     "The 2023 app used the phone's speech-to-text service. Here an open speech-to-text "
     "model takes its place, and only one transcript is matched (the app joined all "
-    "alternatives), so the 2023 result is approximate. Matching is case- and punctuation-sensitive "
-    "while the dataset text is all capitals, which lowers the 2023 score heavily."
+    "alternatives), so the 2023 result is approximate. The dataset text is all capitals, so it "
+    "is changed to sentence case first. Names inside a sentence lose their capital, and "
+    "punctuation still counts against a word, as in 2023."
 )
 
 

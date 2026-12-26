@@ -28,6 +28,16 @@ def match_2023(transcript: str, expected: str) -> float:
     return len(spoken & wanted) / len(wanted) * 10
 
 
+def sentence_case(text: str) -> str:
+    """The dataset text is all capitals; the 2023 app compared normal sentences."""
+    if not text.isupper():
+        return text
+    words = text.lower().split(" ")
+    words = [w.capitalize() if w == "i" or w.startswith("i'") else w for w in words]
+    words[0] = words[0].capitalize()
+    return " ".join(words)
+
+
 class Matching2023:
     name = "matching_2023"
 
@@ -51,4 +61,5 @@ class Matching2023:
     def score(self, wav: Path, text: str) -> Scores:
         if self._transcriber is None:
             self._transcriber = self._load()
-        return Scores(total=match_2023(self._transcriber(wav), text), words=None, phones=None)
+        total = match_2023(self._transcriber(wav), sentence_case(text))
+        return Scores(total=total, words=None, phones=None)

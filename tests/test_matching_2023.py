@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from voishy_scoring.methods.matching_2023 import PARAGRAPH_2023, Matching2023, match_2023
+from voishy_scoring.methods.matching_2023 import (
+    PARAGRAPH_2023,
+    Matching2023,
+    match_2023,
+    sentence_case,
+)
 
 
 def test_word_order_ignored():
@@ -32,3 +37,17 @@ def test_matching_scorer_uses_transcriber():
     scores = scorer.score(Path("x.wav"), "Hello there")
     assert scores.total == 10.0
     assert scores.words is None and scores.phones is None
+
+
+def test_sentence_case_of_capitals():
+    assert sentence_case("TOM AND I THINK I'M LATE") == "Tom and I think I'm late"
+
+
+def test_sentence_case_keeps_normal_text():
+    assert sentence_case(PARAGRAPH_2023) == PARAGRAPH_2023
+    assert sentence_case("") == ""
+
+
+def test_scorer_reads_capitals_as_a_sentence():
+    scorer = Matching2023(transcriber=lambda wav: "I live here")
+    assert scorer.score(Path("x.wav"), "I LIVE HERE").total == 10.0

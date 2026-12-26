@@ -26,7 +26,7 @@ Every method has the same interface: a recording and the expected text go in. A 
 | Method | Purpose |
 |---|---|
 | `fake` | Fixed scores, to test the test itself |
-| `matching_2023` | The 2023 word matching, copied exactly, including its handling of capitals and punctuation |
+| `matching_2023` | The 2023 word matching, copied exactly. The dataset's all-capitals text is changed to sentence case first |
 | `phoneme` | The new method. It is built in V-12 and V-13 |
 
 The 2023 app used the speech-to-text service on the phone, which cannot run here. An open speech-to-text model takes its place. The report must state this.
