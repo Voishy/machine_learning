@@ -108,6 +108,16 @@ def test_weights_file_brings_its_own_thresholds(tmp_path):
     assert next(loaded.parameters()).dtype == torch.float32 and not loaded.training
 
 
+def test_weights_can_stay_half_and_nothing_is_left_empty(tmp_path):
+    network = RatingNetwork(CONFIG, len(IPA)).half()
+    path = tmp_path / "m.safetensors"
+    about = {"flag_at": "4.5", "refuse_below": "-5.5", "sounds": json.dumps(IPA)}
+    save_file(network.state_dict(), path, about)
+    loaded, *_ = load_network(path, CONFIG, torch.float16)
+    tensors = [*loaded.parameters(), *loaded.buffers()]
+    assert {t.dtype for t in tensors} == {torch.float16} and not any(t.is_meta for t in tensors)
+
+
 def test_weights_for_another_sound_list_are_rejected(tmp_path):
     path = tmp_path / "m.safetensors"
     about = {"flag_at": "4.5", "refuse_below": "-5.5", "sounds": json.dumps(IPA[:-1])}

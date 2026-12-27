@@ -20,6 +20,10 @@ Sounds = list[list[str]]
 class UnknownWord(ValueError):
     """The text has words without a known pronunciation."""
 
+    def __init__(self, words: list[str]):
+        super().__init__(f"no pronunciation for: {', '.join(words)}")
+        self.words = words
+
 
 def to_ipa(sound: str) -> str:
     return _WEAK.get(sound) or _SYMBOLS[sound.rstrip("012")]
@@ -27,10 +31,10 @@ def to_ipa(sound: str) -> str:
 
 def split_words(text: str) -> list[str]:
     """Lower-case words. Apostrophes stay inside a word, a hyphen separates two."""
-    found = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.replace("’", "'").lower())
+    found = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.replace("’", "'"))
     if not found:
         raise ValueError("the text has no words")
-    return found
+    return [word.lower() for word in found]
 
 
 class Lexicon:
@@ -57,5 +61,5 @@ class Lexicon:
         ]
         missing = [w for w, sounds in zip(words, spoken, strict=True) if sounds is None]
         if missing:
-            raise UnknownWord(f"no pronunciation for: {', '.join(missing)}")
+            raise UnknownWord(missing)
         return [sounds for sounds in spoken if sounds is not None]
