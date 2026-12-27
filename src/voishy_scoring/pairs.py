@@ -65,7 +65,7 @@ def planted_mistakes(
             right = heard(word, partner)
             caught, cases = caught + right, cases + len(said[word])
             shares.append(right / len(said[word]))
-    # Both directions weigh the same: a method that ignores the audio can win only one of them.
+    # Both directions weigh the same: a method that knows only the single word can win one of them.
     return sum(shares) / len(shares), (
         f"{caught} of {cases} cases, {len(measured)} pairs in both directions"
     )

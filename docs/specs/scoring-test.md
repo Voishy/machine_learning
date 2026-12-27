@@ -79,8 +79,8 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 - The rated speakers all have Mandarin as their first language, and about half are children. A pass does not prove accuracy for Indonesian speakers.
 - The dataset holds short read sentences. Voishy uses longer passages.
 - Checks 5 to 10, 15 and 16 use our own targets, not published standards.
-- Check 8 cannot be passed by looking at the words alone: that gives 50% at most. A method that judges grammar could still notice that a planted word does not fit its sentence.
-- The word pairs of check 8 were chosen by how often both words are said well in the training half. Most differ clearly, such as "go" and "know". Few are classic learner confusions, such as "ship" and "sheep", because the dataset has too few of those in both directions.
+- Check 8 gives 50% at most to a method that looks at the single word. A method that reads the whole sentence gets more without listening: a simple count of neighbouring words got 86%, and a list of the dataset's sentences got 100%. A pass is therefore no proof of listening on its own. Check 9 adds to it: a method that ignores the audio cannot refuse silence or noise.
+- The word pairs of check 8 were chosen by how often both words are said well in the training half. Most differ clearly, such as "go" and "know". The rule takes the most frequent pairs and uses each word once, which left out learner confusions that the dataset does have, such as "see" and "she".
 
 ## Sources
 
