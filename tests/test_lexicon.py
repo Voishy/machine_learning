@@ -13,8 +13,9 @@ def test_common_words_have_their_usual_sounds():
 
 
 def test_unknown_words_are_all_named():
-    with pytest.raises(UnknownWord, match="blorpt, zzyzx"):
+    with pytest.raises(UnknownWord, match="blorpt, zzyzx") as error:
         Lexicon().sounds("blorpt the zzyzx")
+    assert error.value.words == ["blorpt", "zzyzx"]
 
 
 def test_a_number_is_named_as_unknown():

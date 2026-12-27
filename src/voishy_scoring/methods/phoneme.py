@@ -22,6 +22,7 @@ from transformers import Wav2Vec2Config, Wav2Vec2ForCTC
 
 from voishy_scoring.methods.base import REFUSED, Scores
 from voishy_scoring.phoneme.align import find_sounds
+from voishy_scoring.phoneme.compact import keep_half
 from voishy_scoring.phoneme.lexicon import IPA, Lexicon, Sounds, to_ipa
 from voishy_scoring.phoneme.network import RatingNetwork
 from voishy_scoring.phoneme.weights import fetch
@@ -59,15 +60,19 @@ def read_audio(path: Path) -> np.ndarray:
     return resample_poly(mono, RATE // shared, rate // shared).astype(np.float32)
 
 
-def load_network(path: Path, config: Wav2Vec2Config) -> tuple[RatingNetwork, float, float]:
+def load_network(
+    path: Path, config: Wav2Vec2Config, dtype: torch.dtype = torch.float32
+) -> tuple[RatingNetwork, float, float]:
     """The trained network with its flag and refusal thresholds."""
     with safe_open(path, framework="pt") as file:
         about = file.metadata() or {}
         if tuple(json.loads(about.get("sounds", "[]"))) != IPA:
             raise ValueError(f"{path.name} was trained for other sounds")
-        state = {name: file.get_tensor(name).float() for name in file.keys()}  # noqa: SIM118
-    network = RatingNetwork(config, len(IPA))
-    network.load_state_dict(state)
+        state = {name: file.get_tensor(name).to(dtype) for name in file.keys()}  # noqa: SIM118
+    # Built without memory, then given the weights: they never exist twice.
+    with torch.device("meta"):
+        network = RatingNetwork(config, len(IPA))
+    network.load_state_dict(state, assign=True)
     return network.eval(), float(about["flag_at"]), float(about["refuse_below"])
 
 
@@ -75,8 +80,13 @@ def load_models(weights: Path, device: str) -> Models:
     def base_file(name: str) -> str:
         return hf_hub_download(BASE, name, revision=BASE_REVISION)
 
-    base = Wav2Vec2ForCTC.from_pretrained(BASE, revision=BASE_REVISION).float().eval()
-    network, flag_at, refuse_below = load_network(weights, base.config)
+    # The released weights are 16-bit. On a CPU they stay so, which saves about 1.2 GB.
+    dtype = torch.float16 if device == "cpu" else torch.float32
+    base = Wav2Vec2ForCTC.from_pretrained(BASE, revision=BASE_REVISION, dtype=dtype).eval()
+    network, flag_at, refuse_below = load_network(weights, base.config, dtype)
+    if device == "cpu":
+        keep_half(base)
+        keep_half(network)
     base.to(device)  # pyright: ignore[reportArgumentType]
     return Models(
         listen=lambda audio: base(audio[None]).logits[0],

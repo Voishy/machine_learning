@@ -25,7 +25,7 @@ print(Phoneme().score(Path('recording.wav'), 'She sells sea shells'))"
 
 The first run downloads the trained model (604 MB) and its base model (1.2 GB). Set `VOISHY_WEIGHTS` to use a model file of your own.
 
-On a computer with two CPU cores and no GPU, a recording of a few seconds takes about 3.5 seconds. Memory use peaks at about 5.6 GB, because two copies of the 1.2 GB base model are loaded.
+On a computer with two CPU cores and no GPU, a recording of a few seconds takes 2 to 3.5 seconds. Memory use peaks at about 3 GB for recordings of up to 15 seconds. A longer recording needs more. On a CPU the weights stay in 16 bits and each layer is widened only while it runs, so score one recording at a time.
 
 ## Exit codes
 
