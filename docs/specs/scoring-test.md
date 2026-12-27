@@ -1,6 +1,6 @@
 # Spec: scoring test
 
-Backlog item: V-11. Status: draft for approval.
+Backlog item: V-11. Status: approved at gate G1, see [the decision](../decisions/2026-12-27-g1.md).
 
 ## Why
 
@@ -27,7 +27,7 @@ Every method has the same interface: a recording and the expected text go in. A 
 |---|---|
 | `fake` | Fixed scores, to test the test itself |
 | `matching_2023` | The 2023 word matching, copied exactly. The dataset's all-capitals text is changed to sentence case first |
-| `phoneme` | The new method. It is built in V-12 and V-13 |
+| `phoneme` | The new method. It is chosen in V-12 and built in V-13 |
 
 The 2023 app used the speech-to-text service on the phone, which cannot run here. An open speech-to-text model takes its place. The report must state this.
 
@@ -59,7 +59,7 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 - Use the test half only for release runs.
 - Fix the pass marks, and the meaning of "flagged" and "low rating", before the first test-half run. Record any later change with its date and reason.
 - Pull requests run a small fixed sample of the training half. Release runs use the full test half.
-- A failed release run publishes nothing.
+- A failed release run publishes nothing, with one exception (gate G1, 2026-12-27): a method may be published as a pre-release named beta, together with its full report and its failed checks. `v1.0.0` still needs every blocking check.
 
 ## Out of scope
 
