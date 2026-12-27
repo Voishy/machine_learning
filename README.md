@@ -13,15 +13,17 @@ voishy-score --method matching_2023 --split train --sample 200
 
 ## The phoneme method (beta)
 
-It rates how well each expected sound was said, then each word and the whole recording. It needs the trained model file, which is not published yet.
+It rates how well each expected sound was said, then each word and the whole recording. **It is a beta: on the test half it passes 9 of 13 checks and flags only about one in four badly said words.** Read the [results](docs/results/2026-12-27-beta.md) first.
 
 ```bash
 pip install -e .[phoneme]
-VOISHY_WEIGHTS=voishy-beta.safetensors python -c "
+python -c "
 from pathlib import Path
 from voishy_scoring.methods.phoneme import Phoneme
 print(Phoneme().score(Path('recording.wav'), 'She sells sea shells'))"
 ```
+
+The first run downloads the trained model (604 MB) and its base model (1.2 GB). Set `VOISHY_WEIGHTS` to use a model file of your own.
 
 On a computer with two CPU cores and no GPU, a recording of a few seconds takes about 3.5 seconds. Memory use peaks at about 5.6 GB, because two copies of the 1.2 GB base model are loaded.
 

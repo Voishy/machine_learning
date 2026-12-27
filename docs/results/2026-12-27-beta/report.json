@@ -1,0 +1,129 @@
+{
+  "method": "phoneme",
+  "baseline": "matching_2023",
+  "split": "test",
+  "recordings": 2500,
+  "dataset_sha256": "876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5",
+  "git_commit": "af0802937716932b9cffe83c864fdf4060c1c490",
+  "date": "2026-12-27",
+  "passed": false,
+  "checks": [
+    {
+      "id": 1,
+      "name": "Whole recording against experts",
+      "value": 0.6865560833285815,
+      "mark": 0.7,
+      "passed": false,
+      "blocking": true,
+      "note": "2460 recordings"
+    },
+    {
+      "id": 2,
+      "name": "Each word against experts",
+      "value": 0.486066067631587,
+      "mark": 0.5,
+      "passed": false,
+      "blocking": true,
+      "note": "15738 words"
+    },
+    {
+      "id": 3,
+      "name": "Each sound against experts",
+      "value": 0.4696635414015564,
+      "mark": 0.45,
+      "passed": true,
+      "blocking": true,
+      "note": "46701 sounds"
+    },
+    {
+      "id": 4,
+      "name": "Better than matching_2023",
+      "value": 0.23781767898424228,
+      "mark": 0.0,
+      "passed": true,
+      "blocking": true,
+      "note": "95% range 0.238 to 0.365 against matching_2023"
+    },
+    {
+      "id": 5,
+      "name": "Adults only",
+      "value": 0.7731832881644701,
+      "mark": 0.7,
+      "passed": true,
+      "blocking": true,
+      "note": "1206 recordings"
+    },
+    {
+      "id": 6,
+      "name": "Perfect words flagged",
+      "value": 0.011900570382367439,
+      "mark": 0.1,
+      "passed": true,
+      "blocking": true,
+      "note": "14201 perfect words"
+    },
+    {
+      "id": 7,
+      "name": "Flagged words rated low",
+      "value": 0.6234817813765182,
+      "mark": 0.6,
+      "passed": true,
+      "blocking": true,
+      "note": "494 flagged words"
+    },
+    {
+      "id": 8,
+      "name": "Planted mistakes caught",
+      "value": 0.03278688524590164,
+      "mark": 0.9,
+      "passed": false,
+      "blocking": true,
+      "note": "12 of 366"
+    },
+    {
+      "id": 9,
+      "name": "Bad audio refused",
+      "value": 0.9607,
+      "mark": 0.95,
+      "passed": true,
+      "blocking": true,
+      "note": "9607 of 10000 refused"
+    },
+    {
+      "id": 10,
+      "name": "Fall with noise and compression",
+      "value": 0.018083523834587445,
+      "mark": 0.05,
+      "passed": true,
+      "blocking": true,
+      "note": "clean 0.687, degraded 0.668"
+    },
+    {
+      "id": 11,
+      "name": "Same score on three runs",
+      "value": 1.0,
+      "mark": 1.0,
+      "passed": true,
+      "blocking": true,
+      "note": "20 of 20 identical over 3 runs"
+    },
+    {
+      "id": 15,
+      "name": "Low-rated words caught",
+      "value": 0.23747108712413262,
+      "mark": 0.5,
+      "passed": false,
+      "blocking": true,
+      "note": "1297 low-rated words, 101 in refused recordings"
+    },
+    {
+      "id": 16,
+      "name": "Spread of scores",
+      "value": 0.8687340947530594,
+      "mark": 0.5,
+      "passed": true,
+      "blocking": true,
+      "note": "method 1.28, experts 1.47"
+    }
+  ]
+}
