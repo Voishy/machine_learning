@@ -44,7 +44,7 @@ Correlation means Pearson correlation. The marks are stored in one file, `rubric
 | 5 | Check 1 for adults only | 0.70 or more |
 | 6 | Words rated perfect by experts but flagged | 10% or less |
 | 7 | Flagged words that also have a low expert rating | 60% or more |
-| 8 | Planted one-sound mistakes caught | 90% or more |
+| 8 | Planted one-sound mistakes caught, while the same recordings are accepted with the right word. Each word pair is tested in both directions with equal weight | 90% or more |
 | 9 | Silence, noise, cut audio or wrong text refused | 95% or more |
 | 10 | Fall in check 1 with noise and compression added | 0.05 or less |
 | 11 | Same input gives the same score, three runs | 100% |
@@ -79,7 +79,8 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 - The rated speakers all have Mandarin as their first language, and about half are children. A pass does not prove accuracy for Indonesian speakers.
 - The dataset holds short read sentences. Voishy uses longer passages.
 - Checks 5 to 10, 15 and 16 use our own targets, not published standards.
-- Check 8 only plants wrong words. It does not test that the same words are accepted when they are really said, so a method that never listens could pass it.
+- Check 8 cannot be passed by looking at the words alone: that gives 50% at most. A method that judges grammar could still notice that a planted word does not fit its sentence.
+- The word pairs of check 8 were chosen by how often both words are said well in the training half. Most differ clearly, such as "go" and "know". Few are classic learner confusions, such as "ship" and "sheep", because the dataset has too few of those in both directions.
 
 ## Sources
 
