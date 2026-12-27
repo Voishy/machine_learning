@@ -6,10 +6,10 @@ from voishy_scoring import cli, dataset
 RUBRIC = Path(__file__).parent.parent / "rubric.json"
 
 
-def args(root, out, *extra):
+def args(root, out, *extra, rubric=RUBRIC):
     return ["--method", "fake-oracle", "--data", str(root), "--out", str(out)] + [
         "--rubric",
-        str(RUBRIC),
+        str(rubric),
         "--no-download",
         *extra,
     ]
@@ -30,7 +30,11 @@ def test_corrupt_scores_exits_2(dataset_root, tmp_path):
 
 
 def test_test_split_refused_while_definitions_are_proposed(dataset_root, tmp_path, capsys):
-    assert cli.main(args(dataset_root, tmp_path / "o", "--split", "test")) == 2
+    data = json.loads(RUBRIC.read_text())
+    data["definitions"]["proposed"] = True
+    rubric = tmp_path / "rubric.json"
+    rubric.write_text(json.dumps(data))
+    assert cli.main(args(dataset_root, tmp_path / "o", "--split", "test", rubric=rubric)) == 2
     assert "proposed" in capsys.readouterr().err
     assert not (tmp_path / "o").exists()
 
