@@ -12,7 +12,15 @@ dependencies = ["numpy>=2.0", "scipy>=1.13", "soundfile>=0.12"]
 [project.optional-dependencies]
 # av 19 dropped an option that faster-whisper 1.2.1 still passes.
 asr = ["faster-whisper>=1.0", "av<19"]
-dev = ["pytest>=8", "ruff>=0.6", "pyright>=1.1.380", "pip-audit>=2.7"]
+phoneme = [
+    "cmudict>=1.1",
+    "huggingface-hub>=0.30",
+    "safetensors>=0.5",
+    "torch>=2.6",
+    "torchaudio>=2.6",
+    "transformers>=4.50",
+]
+dev = ["voishy-scoring[phoneme]", "pytest>=8", "ruff>=0.6", "pyright>=1.1.380", "pip-audit>=2.7"]
 
 [project.scripts]
 voishy-score = "voishy_scoring.cli:main"
