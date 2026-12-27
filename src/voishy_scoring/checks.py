@@ -1,6 +1,5 @@
 """Rubric checks 1-11, 15 and 16."""
 
-import json
 import operator
 import tempfile
 from dataclasses import dataclass
@@ -13,9 +12,9 @@ from voishy_scoring import perturb
 from voishy_scoring.dataset import Utterance
 from voishy_scoring.methods.base import Scorer, Scores
 from voishy_scoring.metrics import bootstrap_diff_ci, pearson, rate
+from voishy_scoring.pairs import planted_mistakes
 from voishy_scoring.rubric import Rubric
 
-PAIRS: dict[str, str] = json.loads((Path(__file__).parent / "minimal_pairs.json").read_text())
 OPS = {">=": operator.ge, "<=": operator.le, ">": operator.gt, "==": operator.eq}
 # A method may not look good by refusing hard recordings.
 MAX_REFUSED = 0.05
@@ -139,24 +138,6 @@ def _better(scores: list[Scores], utts: list[Utterance], baseline: Scorer | None
     return low, f"95% range {low:.3f} to {high:.3f} against {baseline.name}"
 
 
-def _planted(scorer: Scorer, utts: list[Utterance], rubric: Rubric) -> Measure:
-    """Change one expected word by one sound; the method must flag that word."""
-    caught = total = 0
-    for u in utts:
-        words = u.text.split()
-        for i, word in enumerate(words):
-            said_well = i < len(u.words) and u.words[i].expert_accuracy == rubric.perfect_rating
-            if word in PAIRS and said_well:
-                changed = " ".join(words[:i] + [PAIRS[word]] + words[i + 1 :])
-                got = scorer.score(u.wav, changed)
-                if got.words is None and not got.refused:
-                    return None, "not measured: no word scores"
-                total += 1
-                caught += got.words is not None and got.words[i] < rubric.flag_below
-                break
-    return rate(caught, total), f"{caught} of {total}" if total else "not measured: no cases"
-
-
 def _write(folder: Path, name: str, audio: np.ndarray, sample_rate: int) -> Path:
     path = folder / name
     sf.write(path, np.clip(audio, -1, 1), sample_rate)
@@ -233,7 +214,7 @@ def run_checks(
         measures[15] = _low_words_caught(words, scores, utts, rubric)
 
     with tempfile.TemporaryDirectory() as tmp:
-        measures[8] = _planted(scorer, utts, rubric)
+        measures[8] = planted_mistakes(scorer, utts, scores, rubric)
         measures[9] = _bad_audio(scorer, utts, Path(tmp))
         measures[10] = _degraded(scorer, utts, measures[1], Path(tmp))
     measures[11] = _repeatable(scorer, utts, scores)

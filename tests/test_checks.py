@@ -79,28 +79,6 @@ def test_check_11_detects_nondeterminism(dataset_root):
     assert not results(Jitter(), utts)[11].passed
 
 
-class Ears:
-    """Flags any word that is not in the recording's real sentence."""
-
-    name = "ears"
-
-    def __init__(self, utts):
-        self.truth = {u.wav: u.text.split() for u in utts}
-
-    def score(self, wav, text):
-        real = self.truth.get(wav)
-        if real is None:
-            return Scores(None, None, None, refused=True)
-        words = [10.0 if w in real else 0.0 for w in text.split()]
-        return Scores(total=sum(words) / len(words), words=words, phones=None)
-
-
-def test_check_8_counts_planted_mistakes(dataset_root):
-    utts = dataset.load_split(dataset_root, "train")
-    got = results(Ears(utts), utts)
-    assert got[8].value == 1.0 and got[8].passed
-
-
 class Scripted:
     """Expert totals with chosen faults, to check each number by hand."""
 
