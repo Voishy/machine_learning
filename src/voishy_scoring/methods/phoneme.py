@@ -91,7 +91,7 @@ def load_models(weights: Path, device: str) -> Models:
     return Models(
         listen=lambda audio: base(audio[None]).logits[0],
         rate=network.to(device),
-        vocabulary=json.loads(Path(base_file("vocab.json")).read_text()),
+        vocabulary=json.loads(Path(base_file("vocab.json")).read_text(encoding="utf-8")),
         flag_at=flag_at,
         refuse_below=refuse_below,
     )

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -145,3 +146,13 @@ def test_the_published_weights_are_used_unless_you_name_your_own(monkeypatch, tm
 def test_the_weights_come_from_a_named_beta_release():
     assert "/releases/download/model-v0.1.0-beta/" in phoneme.WEIGHTS_URL
     assert len(phoneme.WEIGHTS_SHA256) == 64
+
+
+def test_the_vocabulary_is_read_as_utf_8(tmp_path, monkeypatch):
+    """Windows reads files in another encoding by default. Elsewhere this cannot fail."""
+    vocab = tmp_path / "vocab.json"
+    vocab.write_text('{"ɪ": 1}', encoding="utf-8")
+    monkeypatch.setattr(phoneme, "hf_hub_download", lambda *a, **k: str(vocab))
+    monkeypatch.setattr(phoneme, "Wav2Vec2ForCTC", MagicMock())
+    monkeypatch.setattr(phoneme, "load_network", lambda *a: (MagicMock(), 6.0, 1.0))
+    assert phoneme.load_models(tmp_path, "cuda").vocabulary == {"ɪ": 1}
