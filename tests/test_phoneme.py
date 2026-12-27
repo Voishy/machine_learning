@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -8,7 +9,7 @@ import torch
 from safetensors.torch import save_file
 from transformers import Wav2Vec2Config
 
-from voishy_scoring.methods import get_method
+from voishy_scoring.methods import get_method, phoneme
 from voishy_scoring.methods.phoneme import Models, Phoneme, load_network, read_audio
 from voishy_scoring.phoneme.lexicon import IPA, UnknownWord
 from voishy_scoring.phoneme.network import RatingNetwork
@@ -119,3 +120,18 @@ def test_the_exam_uses_the_datasets_pronunciations():
     word = SimpleNamespace(phones=["S", "IY2"])
     method = get_method("phoneme", [SimpleNamespace(text="SEA", words=[word])])
     assert method.lexicon.sounds("SEA") == [["S", "IY2"]]
+
+
+@pytest.mark.parametrize("own", [True, False])
+def test_the_published_weights_are_used_unless_you_name_your_own(monkeypatch, tmp_path, own):
+    asked = []
+    monkeypatch.setattr(phoneme, "fetch", lambda *a: asked.append(a) or Path("published"))
+    monkeypatch.setattr(phoneme, "load_models", lambda path, device: path)
+    monkeypatch.setenv("VOISHY_WEIGHTS", "mine" if own else "")
+    assert Phoneme(device="cpu").models == Path("mine" if own else "published")
+    assert asked == ([] if own else [(phoneme.WEIGHTS_URL, phoneme.WEIGHTS_SHA256, phoneme.CACHE)])
+
+
+def test_the_weights_come_from_a_named_beta_release():
+    assert "/releases/download/model-v0.1.0-beta/" in phoneme.WEIGHTS_URL
+    assert len(phoneme.WEIGHTS_SHA256) == 64

@@ -24,6 +24,7 @@ from voishy_scoring.methods.base import REFUSED, Scores
 from voishy_scoring.phoneme.align import find_sounds
 from voishy_scoring.phoneme.lexicon import IPA, Lexicon, Sounds, to_ipa
 from voishy_scoring.phoneme.network import RatingNetwork
+from voishy_scoring.phoneme.weights import fetch
 
 RATE = 16000
 # The phoneme model needs this many samples for its first frame.
@@ -31,6 +32,12 @@ SHORTEST = 400
 FLAG_BELOW = 6.0
 BASE = "facebook/wav2vec2-lv-60-espeak-cv-ft"
 BASE_REVISION = "ae45363bf3413b374fecd9dc8bc1df0e24c3b7f4"
+WEIGHTS_URL = (
+    "https://github.com/Voishy/machine_learning/releases/download/"
+    "model-v0.1.0-beta/voishy-beta.safetensors"
+)
+WEIGHTS_SHA256 = "76ce9ceb28380d66b55c655dfdf4f3103f23159a4bf83673633f860570e18fd1"
+CACHE = Path.home() / ".cache" / "voishy"
 
 
 @dataclass
@@ -98,9 +105,8 @@ class Phoneme:
     def models(self) -> Models:
         if self._models is None:
             weights = self._weights or os.environ.get("VOISHY_WEIGHTS")
-            if not weights:
-                raise ValueError("no model file: set VOISHY_WEIGHTS to voishy-beta.safetensors")
-            self._models = load_models(Path(weights), self.device)
+            path = Path(weights) if weights else fetch(WEIGHTS_URL, WEIGHTS_SHA256, CACHE)
+            self._models = load_models(path, self.device)
         return self._models
 
     @torch.inference_mode()
