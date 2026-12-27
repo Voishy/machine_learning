@@ -31,10 +31,10 @@ def to_ipa(sound: str) -> str:
 
 def split_words(text: str) -> list[str]:
     """Lower-case words. Apostrophes stay inside a word, a hyphen separates two."""
-    found = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.replace("’", "'").lower())
+    found = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.replace("’", "'"))
     if not found:
         raise ValueError("the text has no words")
-    return found
+    return [word.lower() for word in found]
 
 
 class Lexicon:

@@ -1,6 +1,6 @@
 import pytest
 
-from voishy_scoring.phoneme.lexicon import IPA, Lexicon, UnknownWord, to_ipa
+from voishy_scoring.phoneme.lexicon import IPA, Lexicon, UnknownWord, split_words, to_ipa
 
 
 def test_text_is_cleaned_before_the_lookup():
@@ -21,6 +21,11 @@ def test_unknown_words_are_all_named():
 def test_a_number_is_named_as_unknown():
     with pytest.raises(UnknownWord, match="42"):
         Lexicon().sounds("page 42")
+
+
+def test_a_word_is_found_before_it_is_made_lower_case():
+    # "İ" becomes two characters in lower case, which must not split the word.
+    assert len(split_words("İt is")) == 2
 
 
 @pytest.mark.parametrize("text", ["", " ... "])
