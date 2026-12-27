@@ -94,7 +94,7 @@
       "op": ">=",
       "mark": 0.5,
       "blocking": true,
-      "proposed": true
+      "proposed": false
     },
     {
       "id": 16,
@@ -102,11 +102,11 @@
       "op": ">=",
       "mark": 0.5,
       "blocking": true,
-      "proposed": true
+      "proposed": false
     }
   ],
   "definitions": {
-    "proposed": true,
+    "proposed": false,
     "flag_below": 6,
     "low_rating_at_most": 6,
     "perfect_rating": 10,
