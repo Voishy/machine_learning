@@ -56,9 +56,9 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 ## Rules
 
 - Tune only on the training half. Split it by speaker, so no speaker is in both the tuning and the validation part.
-- Use the test half only for release runs.
+- The test half was used once, for the beta, on 2026-12-27. It is closed. A second model is judged by [other rules](../decisions/2026-12-28-second-model.md).
 - Fix the pass marks, and the meaning of "flagged" and "low rating", before the first test-half run. Record any later change with its date and reason.
-- Pull requests run a small fixed sample of the training half. Release runs use the full test half.
+- Pull requests run a small fixed sample of the training half. The release run of the beta used the full test half.
 - A failed release run publishes nothing, with one exception (gate G1, 2026-12-27): a method may be published as a pre-release named beta, together with its full report and its failed checks. `v1.0.0` still needs every blocking check.
 
 ## Out of scope
