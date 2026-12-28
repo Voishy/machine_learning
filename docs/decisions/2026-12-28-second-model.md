@@ -1,6 +1,6 @@
 # Rules for a second model
 
-Date: 2026-12-28. Backlog V-15. Nabiel signs by merging this pull request. Nothing is trained or measured for V-15 before that.
+Date: 2026-12-28. Backlog V-15. Nabiel signs by merging this pull request. Nothing is trained or measured for V-15 before that. It ended after round 1, see the [results](../results/2026-12-28-second-model.md).
 
 The beta passes 9 of 13 checks. This file sets, before the first run, how a second model may be made, how it is judged and when the work stops.
 
