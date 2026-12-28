@@ -99,6 +99,16 @@ def speaker_split(
     return [u for u in utts if u.speaker not in held], [u for u in utts if u.speaker in held]
 
 
+def speaker_folds(utts: list[Utterance], k: int = 5, seed: int = 0) -> list[list[Utterance]]:
+    """k groups of recordings. No speaker is in two of them."""
+    speakers = sorted({u.speaker for u in utts})
+    if len(speakers) < k:
+        raise ValueError(f"cannot make {k} folds of {len(speakers)} speakers")
+    random.Random(seed).shuffle(speakers)
+    ordered = sorted(utts, key=lambda u: u.id)
+    return [[u for u in ordered if u.speaker in set(speakers[i::k])] for i in range(k)]
+
+
 def fixed_sample(utts: list[Utterance], n: int = 200, seed: int = 0) -> list[Utterance]:
     ordered = sorted(utts, key=lambda u: u.id)
     if n >= len(ordered):
