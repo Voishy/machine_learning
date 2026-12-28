@@ -13,7 +13,7 @@ voishy-score --method matching_2023 --split train --sample 200
 
 ## The phoneme method (beta)
 
-It rates how well each expected sound was said, then each word and the whole recording. **It is a beta: on the test half it passes 9 of 13 checks and flags only about one in four badly said words.** Read the [results](docs/results/2026-12-27-beta.md) first. A [second model](docs/results/2026-12-28-second-model.md) finds more of them, but it is not released.
+It rates how well each expected sound was said, then each word and the whole recording. **It is a beta: on the test half it passes 9 of 13 checks and flags only about one in four badly said words.** Read the [results](docs/results/2026-12-27-beta.md) first. A [second model](docs/results/2026-12-28-second-model.md) finds more of them among the speakers used for development, but it is not released.
 
 ```bash
 pip install -e .[phoneme]
