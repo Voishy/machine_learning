@@ -44,7 +44,7 @@ Correlation means Pearson correlation. The marks are stored in one file, `rubric
 | 5 | Check 1 for adults only | 0.70 or more |
 | 6 | Words rated perfect by experts but flagged | 10% or less |
 | 7 | Flagged words that also have a low expert rating | 60% or more |
-| 8 | Planted one-sound mistakes caught | 90% or more |
+| 8 | Planted one-sound mistakes caught, while the same recordings are accepted with the right word. Each word pair is tested in both directions with equal weight | 90% or more |
 | 9 | Silence, noise, cut audio or wrong text refused | 95% or more |
 | 10 | Fall in check 1 with noise and compression added | 0.05 or less |
 | 11 | Same input gives the same score, three runs | 100% |
@@ -79,7 +79,8 @@ Speed and cost (rubric checks 12 and 13) need the real server. They belong to V-
 - The rated speakers all have Mandarin as their first language, and about half are children. A pass does not prove accuracy for Indonesian speakers.
 - The dataset holds short read sentences. Voishy uses longer passages.
 - Checks 5 to 10, 15 and 16 use our own targets, not published standards.
-- Check 8 only plants wrong words. It does not test that the same words are accepted when they are really said, so a method that never listens could pass it.
+- Check 8 gives 50% at most to a method that looks at the single word. A method that reads the whole sentence gets more without listening: a simple count of neighbouring words got 51%, a strong language model about 83%, and a list of the dataset's sentences got 100%. A pass is therefore no proof of listening on its own. Check 9 adds to it: a method that ignores the audio treats silence and noise like a good recording, so it cannot pass both check 9 and check 1.
+- The word pairs of check 8 are pairs that a simple count of neighbouring words does not give away, such as "he" and "she". They are less common, so a small set of recordings gives "not measured". Learner confusions such as "see" and "she" are left out, because the sentence gives the answer.
 
 ## Sources
 

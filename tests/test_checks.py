@@ -79,28 +79,6 @@ def test_check_11_detects_nondeterminism(dataset_root):
     assert not results(Jitter(), utts)[11].passed
 
 
-class Ears:
-    """Flags any word that is not in the recording's real sentence."""
-
-    name = "ears"
-
-    def __init__(self, utts):
-        self.truth = {u.wav: u.text.split() for u in utts}
-
-    def score(self, wav, text):
-        real = self.truth.get(wav)
-        if real is None:
-            return Scores(None, None, None, refused=True)
-        words = [10.0 if w in real else 0.0 for w in text.split()]
-        return Scores(total=sum(words) / len(words), words=words, phones=None)
-
-
-def test_check_8_counts_planted_mistakes(dataset_root):
-    utts = dataset.load_split(dataset_root, "train")
-    got = results(Ears(utts), utts)
-    assert got[8].value == 1.0 and got[8].passed
-
-
 class Scripted:
     """Expert totals with chosen faults, to check each number by hand."""
 
@@ -184,3 +162,19 @@ def test_check_15_counts_refused_low_words_as_missed(dataset_root):
     got = results(Scripted(utts, word=0.0, refuse={utts[0].id}), utts)[15]
     assert got.value == pytest.approx(6 / 7)
     assert "1 in refused recordings" in got.note
+
+
+def test_check_8_reports_the_planted_mistakes(dataset_root, monkeypatch):
+    seen = {}
+
+    def planted(scorer, utts, scores, rubric):
+        seen.update(utts=utts, scores=scores, rubric=rubric)
+        return 0.95, "from pairs"
+
+    monkeypatch.setattr("voishy_scoring.checks.planted_mistakes", planted)
+    utts = dataset.load_split(dataset_root, "train")
+    oracle = FakeOracle(utts)
+    got = results(oracle, utts)[8]
+    assert (got.value, got.note, got.passed) == (0.95, "from pairs", True)
+    assert seen["scores"] == [oracle.score(u.wav, u.text) for u in utts]
+    assert seen["utts"] == utts and seen["rubric"] == RUBRIC

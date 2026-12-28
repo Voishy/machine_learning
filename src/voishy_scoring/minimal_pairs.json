@@ -1,17 +1,21 @@
-{
-  "SHIP": "SHEEP",
-  "LIVE": "LEAVE",
-  "SIT": "SEAT",
-  "FULL": "FOOL",
-  "BAT": "BET",
-  "THINK": "SINK",
-  "THEY": "DAY",
-  "SEA": "SHE",
-  "LOOK": "LUKE",
-  "PLEASE": "PLEADS",
-  "BIG": "PIG",
-  "THREE": "TREE",
-  "VERY": "BERRY",
-  "RICE": "LICE",
-  "THAT": "DAT"
-}
+[
+  ["HE", "SHE"],
+  ["MAKE", "TAKE"],
+  ["WHEN", "WHERE"],
+  ["SHOULD", "WOULD"],
+  ["HIM", "HOME"],
+  ["DONE", "DOWN"],
+  ["BILLY", "LILLY"],
+  ["MAN", "MEN"],
+  ["FOR", "SAW"],
+  ["JIM", "TIM"],
+  ["LEAVE", "LOVE"],
+  ["BED", "HEAD"],
+  ["OH", "OR"],
+  ["CAME", "COME"],
+  ["KIND", "MIND"],
+  ["LIGHT", "RIGHT"],
+  ["ONE", "WIN"],
+  ["LIVED", "LIVES"],
+  ["MANDY", "SANDY"]
+]
