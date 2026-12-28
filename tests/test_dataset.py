@@ -24,6 +24,24 @@ def test_speaker_split_has_no_overlap(dataset_root):
     assert not {u.speaker for u in train} & {u.speaker for u in val}
 
 
+def test_folds_share_no_speaker(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    folds = dataset.speaker_folds(utts, k=3)
+    speakers = [{u.speaker for u in fold} for fold in folds]
+    assert sum(len(s) for s in speakers) == len(set.union(*speakers)) == 3
+    assert sorted(u.id for fold in folds for u in fold) == sorted(u.id for u in utts)
+
+
+def test_folds_are_stable(dataset_root):
+    utts = dataset.load_split(dataset_root, "train")
+    assert dataset.speaker_folds(utts, 3) == dataset.speaker_folds(list(reversed(utts)), 3)
+
+
+def test_more_folds_than_speakers_is_an_error(dataset_root):
+    with pytest.raises(ValueError, match="3 speakers"):
+        dataset.speaker_folds(dataset.load_split(dataset_root, "train"), k=4)
+
+
 def test_fixed_sample_is_stable(dataset_root):
     utts = dataset.load_split(dataset_root, "train")
     ids = [u.id for u in dataset.fixed_sample(utts, 3)]
