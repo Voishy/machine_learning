@@ -27,6 +27,17 @@ The first run downloads the trained model (604 MB) and its base model (1.2 GB). 
 
 On a computer with two CPU cores and no GPU, a recording of a few seconds takes 2 to 3.5 seconds. Memory use peaks at about 3 GB for recordings of up to 15 seconds. A longer recording needs more. On a CPU the weights stay in 16 bits and each layer is widened only while it runs, so score one recording at a time.
 
+## The model for the phone (beta)
+
+The Android app scores without a server. It uses a [smaller model](docs/decisions/2026-12-29-phone-model.md) in two ONNX files, 362 MB together. Read the [results](docs/results/2026-12-29-phone-model.md) first.
+
+```bash
+pip install -e .[phone]
+python -m voishy_scoring.phone voishy-rater.safetensors out
+```
+
+This writes the two networks, the word list, the thresholds and a check file with expected results. `voishy_scoring.phone.Phone(Path("out"))` scores with them as the app does.
+
 ## Exit codes
 
 `voishy-score` exits 0 when every blocking check passes, 1 when a check fails and 2 on a setup error. Only the manual `release-scoring` workflow uses the test half.

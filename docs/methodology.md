@@ -25,7 +25,7 @@ The Voishy repos are public, so GitHub Free enforces rulesets and required statu
 
 1. The requirement's "done when" line is covered by a test that the agent did not change.
 2. CI is green: for Python, `ruff check`, `ruff format --check`, `pyright`, `pytest`, `pip-audit`; for Kotlin, ktlint, detekt and unit tests; a secret scan of new changes.
-3. At most 400 changed lines that are not generated; aim for 200 [T: vendor study; heuristic].
+3. One part that works on its own, at most about 1,000 new handwritten lines. Deleted lines, generated files and plans do not count. Above 400 lines a separate reviewer reads it before the PR is opened [O].
 4. Nabiel reviewed it. A Claude review run locally may help, but it is not the review [O].
 5. The PR description holds the test output, screenshots for UI, and a tested rollback for any data migration [O].
 6. The spec or backlog is updated in the same PR [O].
