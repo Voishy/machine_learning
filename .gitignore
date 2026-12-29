@@ -4,3 +4,6 @@ reports/
 __pycache__/
 *.egg-info/
 .superpowers/
+out/
+*.onnx
+*.safetensors

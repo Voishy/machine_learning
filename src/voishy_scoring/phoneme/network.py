@@ -14,7 +14,7 @@ class RatingNetwork(nn.Module):
 
     def __init__(self, config: Wav2Vec2Config, n_sounds: int):
         super().__init__()
-        self.encoder = Wav2Vec2Model(config)
+        self.encoder: nn.Module = Wav2Vec2Model(config)
         self.sound = nn.Embedding(n_sounds, SYMBOL_SIZE)
         joined = config.hidden_size + DOUBT_SIZE + SYMBOL_SIZE
         self.join = nn.Sequential(nn.LayerNorm(joined), nn.Linear(joined, SIZE))

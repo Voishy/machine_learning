@@ -17,7 +17,7 @@ import torch
 from huggingface_hub import hf_hub_download
 from safetensors import safe_open
 from scipy.signal import resample_poly
-from torch import Tensor
+from torch import Tensor, nn
 from transformers import Wav2Vec2Config, Wav2Vec2ForCTC
 
 from voishy_scoring.methods.base import REFUSED, Scores
@@ -72,6 +72,8 @@ def load_network(
     # Built without memory, then given the weights: they never exist twice.
     with torch.device("meta"):
         network = RatingNetwork(config, len(IPA))
+    if not any(name.startswith("encoder.") for name in state):
+        network.encoder = nn.Identity()  # trained on what the base model heard
     network.load_state_dict(state, assign=True)
     return network.eval(), float(about["flag_at"]), float(about["refuse_below"])
 
@@ -84,6 +86,8 @@ def load_models(weights: Path, device: str) -> Models:
     dtype = torch.float16 if device == "cpu" else torch.float32
     base = Wav2Vec2ForCTC.from_pretrained(BASE, revision=BASE_REVISION, dtype=dtype).eval()
     network, flag_at, refuse_below = load_network(weights, base.config, dtype)
+    if isinstance(network.encoder, nn.Identity):
+        raise ValueError(f"{weights.name} has no encoder: it is a rater for the phone")  # noqa: TRY004
     if device == "cpu":
         keep_half(base)
         keep_half(network)

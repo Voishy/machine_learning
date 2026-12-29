@@ -148,6 +148,18 @@ def test_the_weights_come_from_a_named_beta_release():
     assert len(phoneme.WEIGHTS_SHA256) == 64
 
 
+def test_a_rater_for_the_phone_is_named_as_such(tmp_path, monkeypatch):
+    network = RatingNetwork(CONFIG, len(IPA))
+    network.encoder = torch.nn.Identity()
+    path = tmp_path / "m.safetensors"
+    about = {"flag_at": "4.5", "refuse_below": "-5.5", "sounds": json.dumps(IPA)}
+    save_file(network.state_dict(), path, about)
+    monkeypatch.setattr(phoneme, "Wav2Vec2ForCTC", MagicMock())
+    phoneme.Wav2Vec2ForCTC.from_pretrained().eval().config = CONFIG
+    with pytest.raises(ValueError, match="for the phone"):
+        phoneme.load_models(path, "cuda")
+
+
 def test_the_vocabulary_is_read_as_utf_8(tmp_path, monkeypatch):
     """Windows reads files in another encoding by default. Elsewhere this cannot fail."""
     vocab = tmp_path / "vocab.json"

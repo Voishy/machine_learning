@@ -20,7 +20,9 @@ phoneme = [
     "torchaudio>=2.6",
     "transformers>=4.56",
 ]
-dev = ["voishy-scoring[phoneme]", "pytest>=8", "ruff>=0.6", "pyright>=1.1.380", "pip-audit>=2.7"]
+# Exports the scorer for the Android app.
+phone = ["voishy-scoring[phoneme]", "onnx>=1.24", "onnxruntime>=1.32"]
+dev = ["voishy-scoring[phone]", "pytest>=8", "ruff>=0.6", "pyright>=1.1.380", "pip-audit>=2.7"]
 
 [project.scripts]
 voishy-score = "voishy_scoring.cli:main"
