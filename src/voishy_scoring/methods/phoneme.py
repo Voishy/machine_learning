@@ -86,6 +86,8 @@ def load_models(weights: Path, device: str) -> Models:
     dtype = torch.float16 if device == "cpu" else torch.float32
     base = Wav2Vec2ForCTC.from_pretrained(BASE, revision=BASE_REVISION, dtype=dtype).eval()
     network, flag_at, refuse_below = load_network(weights, base.config, dtype)
+    if isinstance(network.encoder, nn.Identity):
+        raise ValueError(f"{weights.name} has no encoder: it is a rater for the phone")  # noqa: TRY004
     if device == "cpu":
         keep_half(base)
         keep_half(network)

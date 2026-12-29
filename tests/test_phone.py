@@ -23,6 +23,9 @@ CONFIG = Wav2Vec2Config(
     intermediate_size=64,
     conv_dim=[16] * 7,
     num_conv_pos_embedding_groups=4,
+    # As in the real base model.
+    do_stable_layer_norm=True,
+    feat_extract_norm="layer",
     attn_implementation="eager",
 )
 
@@ -112,9 +115,8 @@ def test_phone_scores_like_phoneme(networks, exported, tmp_path):
     phone.write_listening(base, exported / phone.LISTEN)  # 32-bit in place of 8-bit
 
     def listen(wave):
-        out = base(wave[None], output_hidden_states=True)
-        rating.encoder.frames = out.hidden_states[-1][0]
-        return out.logits[0]
+        rating.encoder.frames = base.wav2vec2(wave[None]).last_hidden_state[0]
+        return base(wave[None]).logits[0]
 
     original = Phoneme(models=Models(listen, rating, VOCAB, flag_at=4.5, refuse_below=-3.74))
     on_phone = phone.Phone(exported)
@@ -138,6 +140,10 @@ def test_check_file_is_repeatable(make):
     check = json.loads(first)
     assert check["text"] == "I think the weather is nice today"
     assert len(check["words"]) == 7 and 0 <= check["total"] <= 10
+    spoken = [s for word in Lexicon().sounds(check["text"]) for s in word]
+    assert "AH0" in spoken  # its own entry, not that of AH
+    assert check["sounds"] == [[VOCAB[to_ipa(s)], IPA.index(to_ipa(s))] for s in spoken]
+    assert -10 < check["doubt"] < -1  # not multiplied by 0.1
     cases = check["alignments"]
     assert len(cases) == 5
     assert any(a == b for c in cases for a, b in zip(c["targets"], c["targets"][1:], strict=False))

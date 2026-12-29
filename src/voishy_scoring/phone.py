@@ -4,6 +4,17 @@ python -m voishy_scoring.phone RATER OUT
 
 writes every file the Android app needs. `RATER` is a trained rating network without an
 encoder: it rates what the unchanged base model heard.
+
+What an app must do between the two networks:
+
+- Find a sound in `voishy-phone.json` by its exact name first (`AH0`), then without the digit.
+  `token` is its column in `logits`, `index` its number for the rating network. Column 0 is blank.
+- A span is its first frame and the frame after its last. `heard` is the mean over the span.
+- Doubt per sound: mean log-probability, mean gap to the likeliest sound, seconds. The recording is
+  unclear if the mean of the first is below `refuse_below`. After that, multiply by 0.1, 0.1 and 1.
+- Ratings are 0 to 1. Multiply by 10, then stretch the words so that `flag_at` becomes 6.
+
+`voishy-check.json` has expected results for these steps.
 """
 
 import json
@@ -219,17 +230,27 @@ def _alignments() -> list[dict]:
 def _check(folder: Path) -> dict:
     scorer = Phone(folder)
     scorer.models.refuse_below = -np.inf  # tones are not speech
+    rate, given = scorer.models.rate, {}
+
+    def keep(wave, spans, sounds: Tensor, doubt: Tensor, lengths: list[int]):
+        given["sounds"] = [[scorer.models.vocabulary[IPA[i]], i] for i in sounds.tolist()]
+        given["doubt"] = round(float(doubt[:, 0].mean()) * 10, 3)
+        return rate(wave, spans, sounds, doubt, lengths)
+
+    scorer.models.rate = keep
     with TemporaryDirectory() as made:
         wav = Path(made) / "tones.wav"
         sf.write(wav, _check_sound(), SAMPLE_RATE)
         got = scorer.score(wav, CHECK_TEXT)
+    assert got.total is not None and got.words
     return {
         "sound": "round(32767 * 0.2 * (sin(2*pi*220*t) + sin(2*pi*660*t) + sin(2*pi*1400*t))"
         " * (0.5 + 0.5 * sin(2*pi*3*t))), 4 seconds at 16000 Hz, read as sample / 32768,"
         " scored without refusal",
         "text": CHECK_TEXT,
-        "total": round(got.total or 0.0, 3),
-        "words": [round(word, 3) for word in got.words or []],
+        **given,
+        "total": round(got.total, 3),
+        "words": [round(word, 3) for word in got.words],
         "alignments": _alignments(),
     }
 
